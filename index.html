@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telfay | Fleet Management Workspace</title>
+  
+  <!-- Preconnect and Load Google Fonts: Plus Jakarta Sans, Inter, JetBrains Mono with font-display: swap -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Tailwind Custom Configuration aligning strictly with FLEETCARE_DESIGN.md -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F7F7F5',
+            surface: '#FFFFFF',
+            hover: '#F1F0EC',
+            activeRow: '#EBEAE4',
+            charcoal: '#181816',
+            secondary: '#57554E',
+            muted: '#6E6B63',
+            hairline: '#E4E3DD',
+            borderStrong: '#CFCBC2',
+            vermilion: {
+              DEFAULT: '#D9481E',
+              hover: '#BF3B15',
+              light: '#FEF5F1',
+              border: '#F5C7B8'
+            },
+            cobalt: {
+              DEFAULT: '#1D4ED8',
+              hover: '#1E40AF'
+            },
+            healthy: {
+              bg: '#F0FDF4',
+              text: '#166534',
+              border: '#BBF7D0',
+              dot: '#16A34A'
+            },
+            attention: {
+              bg: '#FFFBEB',
+              text: '#92400E',
+              border: '#FDE68A',
+              dot: '#D97706'
+            },
+            critical: {
+              bg: '#FEF2F2',
+              text: '#B91C1C',
+              border: '#FECACA',
+              dot: '#DC2626'
+            }
+          },
+          borderRadius: {
+            sm: '4px',
+            md: '6px',
+            lg: '6px',
+            xl: '6px',
+            '2xl': '6px',
+            '3xl': '6px',
+            tag: '4px',
+            panel: '6px',
+            logo: '12px'
+          },
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'Menlo', 'monospace']
+          },
+          letterSpacing: {
+            tightest: '-0.02em',
+            eyebrow: '0.08em'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Swiss Operational Desk Baseline Styles -->
+  <style>
+    :root {
+      --bg-canvas: #F7F7F5;
+      --bg-surface: #FFFFFF;
+      --bg-hover: #F1F0EC;
+      --border-hairline: #E4E3DD;
+      --border-strong: #CFCBC2;
+      --border-focus: #D9481E;
+      --text-primary: #181816;
+      --text-secondary: #57554E;
+      --text-muted: #6E6B63;
+      --accent-primary: #D9481E;
+      --accent-primary-hover: #BF3B15;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Headings: Tight tracking and balanced wrapping */
+    h1, h2, h3, .heading-balanced {
+      font-family: 'Plus Jakarta Sans', Inter, sans-serif;
+      text-wrap: balance;
+      letter-spacing: -0.02em;
+    }
+
+    /* Machine data tokens: JetBrains Mono with tabular figures */
+    .tabular-data {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: 'tnum' on, 'zero' on;
+    }
+
+    /* Keyboard accessibility baseline */
+    :focus-visible {
+      outline: 2px solid var(--border-focus) !important;
+      outline-offset: 2px !important;
+    }
+
+    /* Buttons: critically damped, 120ms max, ZERO bounce */
+    .btn-swiss-primary {
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+      border-radius: 4px;
+      transition: background-color 120ms ease-out, transform 80ms ease-out;
+    }
+    .btn-swiss-primary:hover {
+      background-color: var(--accent-primary-hover);
+    }
+    .btn-swiss-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-swiss-secondary {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      transition: background-color 120ms ease-out, border-color 120ms ease-out;
+    }
+    .btn-swiss-secondary:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--text-primary);
+    }
+    .btn-swiss-secondary:active {
+      transform: translateY(1px);
+    }
+
+    /* Smooth non-snapping tab transitions without display:none bugs */
+    .tab-panel-transition {
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 180ms ease-out, transform 180ms ease-out;
+      pointer-events: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      visibility: hidden;
+    }
+    .tab-panel-transition.is-active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      position: relative;
+      visibility: visible;
+    }
+
+    /* Scrollytelling Visual Frame Cross-fade */
+    .telemetry-frame-view {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 200ms ease-out, transform 200ms ease-out;
+      display: none;
+    }
+    .telemetry-frame-view.is-active {
+      opacity: 1;
+      transform: translateY(0);
+      display: block;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-canvas);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-hairline);
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-canvas text-charcoal flex flex-col selection:bg-vermilion selection:text-white">
+
+  <!-- ========================================== -->
+  <!-- 1. NAVIGATION HEADER                       -->
+  <!-- ========================================== -->
+  <header class="w-full bg-canvas/95 backdrop-blur-md sticky top-0 z-50 border-b border-hairline" data-purpose="navigation-header">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
+      <!-- Brand Logo & Interlocking Shield-and-Arrow Mark -->
+      <a href="#" class="flex items-center gap-3 group focus:outline-none" aria-label="Telfay Homepage">
+        <!-- 12px border radius (the ONLY 12px brand exception in FLEETCARE_DESIGN.md) -->
+        <div class="w-9 h-9 rounded-logo border border-hairline bg-surface flex items-center justify-center p-2 group-hover:border-vermilion transition-colors">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M12 2L4 5.5V11.5C4 16.5 7.5 20.8 12 22C16.5 20.8 20 16.5 20 11.5V5.5L12 2Z" stroke="#181816" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M8.5 12.5L12 9M12 9L15.5 12.5M12 9V17" stroke="#D9481E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <span class="font-display text-xl font-bold tracking-tight text-charcoal">Telfay</span>
+      </a>
+
+      <!-- Navigation & Action Links -->
+      <nav aria-label="Main Navigation" class="flex items-center gap-6 sm:gap-8">
+        <div class="hidden md:flex items-center gap-7 text-[13px] font-medium text-secondary">
+          <a class="hover:text-charcoal transition-colors" href="#story">Scrollytelling</a>
+          <a class="hover:text-charcoal transition-colors" href="#how-it-works">How it works</a>
+          <button onclick="openAuthModal('signin')" class="hover:text-charcoal transition-colors">Sign In</button>
+        </div>
+        <button onclick="openAuthModal('signup')" class="btn-swiss-primary px-4 py-2 text-xs sm:text-[13px] font-semibold tracking-normal inline-flex items-center justify-center">
+          Get Started
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-grow">
+    <!-- ========================================== -->
+    <!-- 2. HERO SECTION & INTERACTIVE WORKSPACE   -->
+    <!-- ========================================== -->
+    <section class="relative max-w-7xl mx-auto px-6 sm:px-8 pt-12 md:pt-16 pb-14 md:pb-20" data-purpose="hero-section">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Left Hero Content Column -->
+        <div class="lg:col-span-6 space-y-6 pr-0 lg:pr-4">
+          <div class="inline-block text-[11px] font-medium tracking-eyebrow text-muted uppercase">
+            A CLEARER WAY TO RUN YOUR FLEET
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-[3.25rem] font-display font-bold tracking-tight text-charcoal leading-[1.12] heading-balanced">
+            Keep your fleet moving, with everything in view.
+          </h1>
+
+          <p class="text-base sm:text-lg text-secondary leading-relaxed max-w-xl">
+            Telfay brings vehicle management, diagnostics, maintenance, and service requests together in one straightforward workspace.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3.5 pt-1">
+            <button onclick="openAuthModal('signup')" class="btn-swiss-primary inline-flex items-center justify-center px-6 py-3.5 text-sm sm:text-base font-semibold gap-2 group">
+              <span>Get Started</span>
+              <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" />
+              </svg>
+            </button>
+            <a href="#story" class="btn-swiss-secondary inline-flex items-center justify-center px-6 py-3.5 text-sm sm:text-base font-semibold">
+              Explore Live Story
+            </a>
+          </div>
+
+          <p class="text-xs text-muted font-normal pt-0.5">
+            A practical workspace for the people who keep vehicles on the road.
+          </p>
+        </div>
+
+        <!-- Right Hero Preview Column with Scoped Three.js Telemetry Canvas -->
+        <div class="lg:col-span-6 relative">
+          <!-- Confined Three.js Telemetry Mesh Strictly Behind the Hero Card (16% opacity) -->
+          <div id="threejs-hero-container" class="absolute inset-0 w-full h-full pointer-events-none opacity-[0.16] z-0 overflow-hidden" aria-hidden="true"></div>
+
+          <!-- Elevated Workspace Card: 1px hairline border, 6px radius, ZERO box shadow -->
+          <div class="relative z-10 bg-surface rounded-panel border border-hairline overflow-hidden" data-purpose="hero-workspace-preview">
+            <!-- Header bar with macOS dots and Sandbox Mode Switcher -->
+            <div class="px-4 sm:px-5 py-3 bg-canvas border-b border-hairline flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#E5E5E0]"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#E5E5E0]"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#E5E5E0]"></span>
+                <span class="hidden sm:inline-block ml-1 font-medium text-secondary">Interactive Workspace</span>
+              </div>
+
+              <!-- Sandbox Role Switcher -->
+              <div class="inline-flex p-0.5 bg-[#EFEFEA] rounded-tag border border-hairline text-[11px] font-medium" role="tablist">
+                <button id="btnRoleManager" onclick="setSandboxRole('manager')" class="px-2.5 sm:px-3 py-1 rounded-[3px] bg-surface text-charcoal font-semibold border border-hairline transition-all flex items-center gap-1.5" role="tab">
+                  <span class="w-1.5 h-1.5 rounded-full bg-vermilion"></span>
+                  <span>Fleet Manager View</span>
+                </button>
+                <button id="btnRoleDriver" onclick="setSandboxRole('driver')" class="px-2.5 sm:px-3 py-1 rounded-[3px] text-secondary hover:text-charcoal transition-all flex items-center gap-1.5" role="tab">
+                  <span class="w-1.5 h-1.5 rounded-full bg-cobalt"></span>
+                  <span>Driver Report View (10s)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- VIEW A: FLEET MANAGER WORKSPACE (Default) -->
+            <div id="viewManager" class="p-5 sm:p-6 space-y-5">
+              <!-- Workspace Subheader & Live Tabs -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-hairline">
+                <div>
+                  <div class="text-[11px] font-medium tracking-eyebrow text-muted uppercase">LIVE TELEMATICS</div>
+                  <h3 class="text-lg font-display font-semibold text-charcoal mt-0.5">Fleet Operations Hub</h3>
+                </div>
+
+                <!-- Tabs: Vehicles | Diagnostics | Service Requests -->
+                <div class="inline-flex p-0.5 bg-[#F1F0EC] rounded-tag border border-hairline text-xs font-medium" role="tablist">
+                  <button id="tabBtnVehicles" onclick="setManagerTab('vehicles')" class="px-2.5 py-1 rounded-[3px] bg-surface text-charcoal font-semibold border border-hairline transition-all">
+                    Vehicles
+                  </button>
+                  <button id="tabBtnDiagnostics" onclick="setManagerTab('diagnostics')" class="px-2.5 py-1 rounded-[3px] text-secondary hover:text-charcoal transition-all">
+                    Diagnostics
+                  </button>
+                  <button id="tabBtnRequests" onclick="setManagerTab('requests')" class="px-2.5 py-1 rounded-[3px] text-secondary hover:text-charcoal transition-all flex items-center gap-1">
+                    <span>Service Requests</span>
+                    <span id="requestsBadgeCount" class="tabular-data px-1 py-0.2 bg-vermilion text-white text-[10px] rounded-[3px]">3</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Container for Tab Panels -->
+              <div class="relative min-h-[290px]">
+                <!-- TAB 1: VEHICLES VIEW -->
+                <div id="tabPanelVehicles" class="tab-panel-transition is-active space-y-4">
+                  <!-- Equal-Height Metric Cards with Strict 3-Column Tabular Alignment -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <!-- Vehicles Metric Card -->
+                    <div class="p-3.5 rounded-panel border border-hairline bg-[#FAFAF9] flex flex-col justify-between">
+                      <div>
+                        <div class="flex items-center gap-1.5 text-xs font-medium text-secondary mb-1">
+                          <span class="w-5 h-5 rounded-[4px] bg-vermilion-light text-vermilion flex items-center justify-center">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                              <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"></path>
+                              <circle cx="7" cy="17" r="2"></circle>
+                              <circle cx="17" cy="17" r="2"></circle>
+                            </svg>
+                          </span>
+                          <span>Active Status</span>
+                        </div>
+                        <div class="text-lg font-bold text-charcoal">
+                          <span class="tabular-data">18</span> Active Vehicles
+                        </div>
+                      </div>
+
+                      <!-- 3-Column Tabular Mini-Bar: Balanced, Single-Line, Zero Orphaned Words -->
+                      <div class="mt-2.5 pt-2 border-t border-hairline grid grid-cols-3 gap-1 text-[11px]">
+                        <div class="flex items-center gap-1 text-healthy-text font-medium">
+                          <span class="w-1.5 h-1.5 rounded-full bg-healthy-dot flex-shrink-0"></span>
+                          <span><span class="tabular-data font-semibold">15</span> Healthy</span>
+                        </div>
+                        <div class="flex items-center gap-1 text-attention-text font-medium">
+                          <span class="w-1.5 h-1.5 rounded-full bg-attention-dot flex-shrink-0"></span>
+                          <span><span class="tabular-data font-semibold">2</span> Due</span>
+                        </div>
+                        <div class="flex items-center gap-1 text-critical-text font-medium">
+                          <span class="w-1.5 h-1.5 rounded-full bg-critical-dot flex-shrink-0"></span>
+                          <span><span class="tabular-data font-semibold">1</span> Alert</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Deployment Readiness Card -->
+                    <div class="p-3.5 rounded-panel border border-hairline bg-[#FAFAF9] flex flex-col justify-between">
+                      <div>
+                        <div class="flex items-center gap-1.5 text-xs font-medium text-secondary mb-1">
+                          <span class="w-5 h-5 rounded-[4px] bg-healthy-bg text-healthy-text flex items-center justify-center">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                              <path d="M5 13l4 4L19 7"></path>
+                            </svg>
+                          </span>
+                          <span>Route Availability</span>
+                        </div>
+                        <div class="text-lg font-bold text-charcoal">
+                          <span class="tabular-data">83.3%</span> Dispatched
+                        </div>
+                      </div>
+
+                      <!-- Progress Bar & Depot Status -->
+                      <div class="mt-2.5 pt-2 border-t border-hairline space-y-1">
+                        <div class="w-full bg-[#EAEAE5] rounded-[2px] h-1.5 overflow-hidden">
+                          <div class="bg-healthy-dot h-1.5 rounded-[2px]" style="width: 83.3%"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-muted">
+                          <span>3 idle at depot</span>
+                          <span class="tabular-data text-charcoal font-medium">15/18 on road</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Live Dispatch & Alerts Feed (Connected live state) -->
+                  <div class="space-y-2 pt-1">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="font-semibold text-charcoal">Live Dispatch & Alerts</span>
+                      <span class="text-muted text-[11px] flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-healthy-dot"></span>
+                        Continuous Sync
+                      </span>
+                    </div>
+
+                    <div id="incidentsFeed" class="space-y-2">
+                      <!-- Incident Item 1 (Vermilion alert) -->
+                      <div class="p-2.5 rounded-tag border border-vermilion-border bg-vermilion-light text-xs flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class="w-1.5 h-1.5 rounded-full bg-vermilion animate-pulse flex-shrink-0"></span>
+                          <span class="tabular-data font-semibold text-charcoal">KA-01-MX-3434</span>
+                          <span class="text-secondary truncate text-[11px]">· Brake Pad Wear Alert</span>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-[4px] text-[11px] font-medium bg-vermilion text-white whitespace-nowrap">
+                          In Progress
+                        </span>
+                      </div>
+
+                      <!-- Incident Item 2 -->
+                      <div class="p-2.5 rounded-tag border border-hairline bg-surface hover:bg-hover text-xs flex items-center justify-between gap-3 transition-colors">
+                        <div class="flex items-center gap-2">
+                          <span class="w-1.5 h-1.5 rounded-full bg-healthy-dot flex-shrink-0"></span>
+                          <span class="tabular-data font-semibold text-charcoal">MH-02-EA-9081</span>
+                          <span class="text-secondary text-[11px]">Freightline Express · Speed 64 km/h</span>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-[4px] text-[11px] font-medium bg-[#EDEDE8] text-secondary tabular-data">
+                          Depot 4
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TAB 2: DIAGNOSTICS VIEW -->
+                <div id="tabPanelDiagnostics" class="tab-panel-transition space-y-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="p-3.5 rounded-panel border border-hairline bg-[#FAFAF9]">
+                      <div class="text-xs text-secondary mb-1">Fleet Telemetry Health</div>
+                      <div class="text-lg font-bold text-charcoal">
+                        <span class="tabular-data">94.8%</span> Operational
+                      </div>
+                      <div class="mt-2 text-xs text-healthy-text flex items-center gap-1 font-medium">
+                        <span class="w-1.5 h-1.5 rounded-full bg-healthy-dot"></span>
+                        <span>0 Active DTC faults</span>
+                      </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-panel border border-hairline bg-[#FAFAF9]">
+                      <div class="text-xs text-secondary mb-1">CAN Bus Stream Latency</div>
+                      <div class="text-lg font-bold text-charcoal">
+                        <span class="tabular-data">124 ms</span> Latency
+                      </div>
+                      <div class="mt-2 text-xs text-muted tabular-data flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-healthy-dot"></span>
+                        <span>Continuous Stream · 60 FPS</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- OBD-II / J1939 Telematics Stream Graphic -->
+                  <div class="p-3.5 rounded-panel border border-hairline bg-surface space-y-2">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="font-semibold text-charcoal">OBD-II / J1939 Telematics Stream</span>
+                      <span class="text-healthy-text text-[11px] font-medium">Nominal Baseline</span>
+                    </div>
+                    <div class="h-14 flex items-end gap-1.5 pt-2 pb-1 border-b border-hairline">
+                      <div class="flex-1 bg-healthy-bg border border-healthy-border h-[65%] rounded-t-[2px]"></div>
+                      <div class="flex-1 bg-healthy-bg border border-healthy-border h-[80%] rounded-t-[2px]"></div>
+                      <div class="flex-1 bg-healthy-bg border border-healthy-border h-[72%] rounded-t-[2px]"></div>
+                      <div class="flex-1 bg-healthy-bg border border-healthy-border h-[90%] rounded-t-[2px]"></div>
+                      <div class="flex-1 bg-vermilion-light border border-vermilion-border h-[96%] rounded-t-[2px]" title="Brake wear ping"></div>
+                      <div class="flex-1 bg-healthy-bg border border-healthy-border h-[75%] rounded-t-[2px]"></div>
+                      <div class="flex-1 bg-healthy-bg border border-healthy-border h-[60%] rounded-t-[2px]"></div>
+                      <div class="flex-1 bg-healthy-bg border border-healthy-border h-[85%] rounded-t-[2px]"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] text-muted tabular-data">
+                      <span>04:00 AM</span>
+                      <span>05:30 AM</span>
+                      <span>07:00 AM</span>
+                      <span class="text-charcoal font-medium">Current Live</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TAB 3: SERVICE REQUESTS VIEW -->
+                <div id="tabPanelRequests" class="tab-panel-transition space-y-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="p-3.5 rounded-panel border border-hairline bg-[#FAFAF9]">
+                      <div class="text-xs text-secondary mb-1">Open Work Orders</div>
+                      <div class="text-lg font-bold text-charcoal">
+                        <span id="woCountDisplay" class="tabular-data">3</span> In Maintenance
+                      </div>
+                      <div class="mt-2 text-xs text-muted tabular-data">
+                        Est. turnaround: 2.4 hrs avg
+                      </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-panel border border-hairline bg-[#FAFAF9]">
+                      <div class="text-xs text-secondary mb-1">Part Auto-Dispatched</div>
+                      <div class="text-lg font-bold text-charcoal">
+                        <span class="tabular-data">100%</span> SLA Met
+                      </div>
+                      <div class="mt-2 text-xs text-healthy-text font-medium">
+                        Bays 2 & 4 Allocated
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="workOrdersList" class="space-y-2">
+                    <div class="p-3 rounded-tag border border-hairline bg-surface flex items-center justify-between text-xs hover:bg-hover transition-colors">
+                      <div>
+                        <div class="font-semibold text-charcoal">
+                          <span class="tabular-data text-vermilion mr-1">WO-8821:</span>Front Rotor Replacement
+                        </div>
+                        <div class="text-[11px] text-secondary mt-0.5">Assigned: Lead Tech Marco · Bay 2</div>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-[4px] text-[11px] font-medium tabular-data bg-attention-bg text-attention-text border border-attention-border">
+                        In Bay
+                      </span>
+                    </div>
+
+                    <div class="p-3 rounded-tag border border-hairline bg-surface flex items-center justify-between text-xs hover:bg-hover transition-colors">
+                      <div>
+                        <div class="font-semibold text-charcoal">
+                          <span class="tabular-data text-vermilion mr-1">WO-8820:</span>30,000 km Scheduled Service
+                        </div>
+                        <div class="text-[11px] text-secondary mt-0.5">Fluid replacement & battery diagnostics</div>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-[4px] text-[11px] font-medium tabular-data bg-healthy-bg text-healthy-text border border-healthy-border">
+                        Completed
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- VIEW B: INTERACTIVE DRIVER REPORT SIMULATOR -->
+            <div id="viewDriver" class="p-5 sm:p-6 space-y-4 bg-canvas/40 hidden">
+              <div class="flex items-center justify-between pb-3 border-b border-hairline">
+                <div>
+                  <span class="text-[10px] font-medium tracking-eyebrow text-cobalt uppercase tabular-data">
+                    DRIVER MOBILE SIMULATOR
+                  </span>
+                  <h3 class="text-base sm:text-lg font-bold text-charcoal mt-0.5">
+                    Quick Incident Dispatch (&lt; 10s)
+                  </h3>
+                </div>
+                <div class="text-[11px] tabular-data bg-hover px-2.5 py-1 rounded-[4px] text-secondary border border-hairline">
+                  GPS Lock: Active
+                </div>
+              </div>
+
+              <!-- Fast Field: Autofilled VIN & Plate -->
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="p-2.5 bg-surface rounded-tag border border-hairline">
+                  <div class="text-[10px] text-muted uppercase tabular-data">Assigned Vehicle</div>
+                  <div class="tabular-data font-bold text-charcoal mt-0.5 text-sm">KA-01-MX-3434</div>
+                </div>
+                <div class="p-2.5 bg-surface rounded-tag border border-hairline">
+                  <div class="text-[10px] text-muted uppercase tabular-data">Route Check-In</div>
+                  <div class="font-medium text-healthy-text mt-0.5 text-xs flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-healthy-dot"></span> Route 14A · Depot North
+                  </div>
+                </div>
+              </div>
+
+              <!-- 1-Tap Issue Tag Selector -->
+              <div class="space-y-1.5">
+                <label class="text-xs font-semibold text-charcoal flex justify-between">
+                  <span>1-Tap Issue Quick Tag</span>
+                  <span class="text-[11px] text-muted">Select one to dispatch</span>
+                </label>
+                <div class="grid grid-cols-3 gap-2 text-xs">
+                  <button type="button" onclick="selectDriverTag(this, 'Brake Wear / Vibration')" class="driver-tag-btn px-2 py-2 rounded-tag border text-center transition-colors text-[11px] border-vermilion-border bg-vermilion-light text-vermilion font-semibold">
+                    ⚠️ Brake Wear
+                  </button>
+                  <button type="button" onclick="selectDriverTag(this, 'Low Tire PSI')" class="driver-tag-btn px-2 py-2 rounded-tag border border-hairline bg-surface text-secondary hover:border-charcoal text-center transition-colors text-[11px] font-medium">
+                    🔘 Low Tire PSI
+                  </button>
+                  <button type="button" onclick="selectDriverTag(this, 'Oil Warning Light')" class="driver-tag-btn px-2 py-2 rounded-tag border border-hairline bg-surface text-secondary hover:border-charcoal text-center transition-colors text-[11px] font-medium">
+                    🛢️ Oil Temp
+                  </button>
+                </div>
+              </div>
+
+              <!-- Quick Media Simulation Preview -->
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="p-2.5 rounded-tag border border-dashed border-borderStrong bg-surface flex items-center gap-2">
+                  <div class="w-7 h-7 rounded-[4px] bg-hover flex items-center justify-center text-charcoal">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                      <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-medium text-charcoal truncate">photo_rotor.jpg</div>
+                    <div class="text-[10px] tabular-data text-healthy-text font-medium">Attached (1.2 MB)</div>
+                  </div>
+                </div>
+
+                <div class="p-2.5 rounded-tag border border-dashed border-borderStrong bg-surface flex items-center gap-2">
+                  <div class="w-7 h-7 rounded-[4px] bg-[#EFF6FF] text-cobalt flex items-center justify-center">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-medium text-charcoal truncate">Voice note (0:07)</div>
+                    <div class="text-[10px] tabular-data text-cobalt">"Grinding noise at stops"</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Connected Dispatch Submit Action -->
+              <div class="pt-1">
+                <button id="driverSubmitBtn" type="button" onclick="handleDriverSubmit()" class="w-full py-2.5 px-4 bg-charcoal hover:bg-black text-white text-xs font-semibold rounded-tag flex items-center justify-center gap-2 transition-colors">
+                  <span>Transmit Ticket to Dispatcher</span>
+                  <span class="tabular-data text-vermilion font-medium">(&lt; 10s)</span>
+                </button>
+
+                <div id="driverSyncSuccess" class="hidden mt-2.5 p-2 rounded-tag bg-healthy-bg border border-healthy-border text-center text-xs text-healthy-text font-medium space-y-1">
+                  <div>✓ Synced to Bay 2 Tech & WO-8822 in 2.1s!</div>
+                  <button onclick="setSandboxRole('manager'); setManagerTab('requests');" class="text-cobalt hover:underline text-[11px] font-semibold">
+                    View updated work order in Fleet Manager →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 3. PILOT PROOF METRICS STRIP              -->
+    <!-- ========================================== -->
+    <section class="max-w-7xl mx-auto px-6 sm:px-8 -mt-2 sm:-mt-4 mb-16" data-purpose="metrics-strip">
+      <div class="bg-surface rounded-panel border border-hairline p-6 sm:p-7 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 divide-y md:divide-y-0 md:divide-x divide-hairline">
+        <!-- Metric 01 -->
+        <div class="flex flex-col justify-center space-y-2 pt-2 md:pt-0">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-eyebrow text-muted font-medium">Incident Intake</span>
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-tag text-[10px] font-medium bg-vermilion-light text-vermilion border border-vermilion-border">
+              <span class="w-1.5 h-1.5 rounded-full bg-vermilion"></span>
+              <span class="tabular-data">98%</span> Faster
+            </span>
+          </div>
+          <div class="text-3xl font-bold tracking-tight text-charcoal tabular-data">
+            &lt; 30 sec
+          </div>
+          <p class="text-xs sm:text-[13px] text-secondary leading-relaxed">
+            Issue reporting with 1-tap telemetry autofill vs 45 min paper inspection logs.
+          </p>
+        </div>
+
+        <!-- Metric 02 -->
+        <div class="flex flex-col justify-center space-y-2 pt-6 md:pt-0 md:pl-8">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-eyebrow text-muted font-medium">Compliance Record</span>
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-tag text-[10px] font-medium bg-healthy-bg text-healthy-text border border-healthy-border">
+              <span class="w-1.5 h-1.5 rounded-full bg-healthy-dot"></span>
+              Verifiable
+            </span>
+          </div>
+          <div class="text-3xl font-bold tracking-tight text-charcoal">
+            <span class="tabular-data">100%</span> Audit Trail
+          </div>
+          <p class="text-xs sm:text-[13px] text-secondary leading-relaxed">
+            Automated telemetry sync from CAN bus alert directly to warranty claims & shop sign-off.
+          </p>
+        </div>
+
+        <!-- Metric 03 -->
+        <div class="flex flex-col justify-center space-y-2 pt-6 md:pt-0 md:pl-8">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-eyebrow text-muted font-medium">Operations Workflow</span>
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-tag text-[10px] font-medium bg-[#EFF6FF] text-cobalt border border-[#BFDBFE]">
+              <span class="w-1.5 h-1.5 rounded-full bg-cobalt"></span>
+              Synchronized
+            </span>
+          </div>
+          <div class="text-3xl font-bold tracking-tight text-charcoal">
+            Zero Silos
+          </div>
+          <p class="text-xs sm:text-[13px] text-secondary leading-relaxed">
+            Unified dispatchers, certified mechanics, and fleet managers in a shared live workspace.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 4. EDITORIAL SCROLLYTELLING SECTION        -->
+    <!-- ========================================== -->
+    <section id="story" class="max-w-7xl mx-auto px-6 sm:px-8 py-16 sm:py-20 border-t border-hairline" data-purpose="editorial-scrollytelling">
+      <!-- Section Header -->
+      <div class="max-w-3xl mb-12 sm:mb-16 space-y-2.5">
+        <div class="text-[11px] font-medium tracking-eyebrow text-vermilion uppercase">
+          LIVE INCIDENT TO AUDIT TRAIL
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-display font-bold tracking-tight text-charcoal leading-tight heading-balanced">
+          Your fleet, connected — The Day-in-the-Life Story.
+        </h2>
+        <p class="text-sm sm:text-base text-secondary leading-relaxed">
+          Follow a vehicle event from initial dawn telemetry trigger to complete workshop sign-off.
+        </p>
+
+        <!-- Mobile / Tablet Chapter Pills Strip (< 1024px) -->
+        <div class="lg:hidden pt-3 flex items-center gap-1.5 overflow-x-auto pb-1">
+          <button onclick="setScrollyChapter(1)" class="chapter-mobile-btn px-3 py-1.5 rounded-tag text-xs whitespace-nowrap font-medium transition-colors border bg-charcoal text-white border-charcoal" data-mobile-ch="1">
+            <span class="tabular-data mr-1">01</span> Detect
+          </button>
+          <button onclick="setScrollyChapter(2)" class="chapter-mobile-btn px-3 py-1.5 rounded-tag text-xs whitespace-nowrap font-medium transition-colors border bg-surface text-secondary border-hairline hover:border-charcoal" data-mobile-ch="2">
+            <span class="tabular-data mr-1">02</span> Triage
+          </button>
+          <button onclick="setScrollyChapter(3)" class="chapter-mobile-btn px-3 py-1.5 rounded-tag text-xs whitespace-nowrap font-medium transition-colors border bg-surface text-secondary border-hairline hover:border-charcoal" data-mobile-ch="3">
+            <span class="tabular-data mr-1">03</span> Dispatch
+          </button>
+          <button onclick="setScrollyChapter(4)" class="chapter-mobile-btn px-3 py-1.5 rounded-tag text-xs whitespace-nowrap font-medium transition-colors border bg-surface text-secondary border-hairline hover:border-charcoal" data-mobile-ch="4">
+            <span class="tabular-data mr-1">04</span> Audit
+          </button>
+        </div>
+      </div>
+
+      <!-- Split-Screen Container -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start relative">
+        <!-- Left Column: Borderless Editorial Prose Anchored to 2px Swiss Timeline Rail -->
+        <div class="lg:col-span-6 relative pl-6 sm:pl-8 space-y-12 sm:space-y-16" id="narrativeRailContainer">
+          <!-- Continuous 2px Timeline Rail (#E4E3DD track, #D9481E live fill) -->
+          <div class="absolute left-0 top-3 bottom-6 w-[2px] bg-hairline">
+            <div id="railProgressFill" class="w-full bg-vermilion transition-all duration-300" style="height: 0%"></div>
+          </div>
+
+          <!-- Chapter 01 -->
+          <div class="story-chapter cursor-pointer group relative opacity-100 transition-opacity duration-200" data-ch="1" onclick="setScrollyChapter(1)">
+            <span class="story-dot absolute -left-[27px] sm:-left-[35px] top-1.5 w-3 h-3 rounded-full border-2 bg-vermilion border-surface ring-2 ring-vermilion transition-colors"></span>
+            <div class="flex items-center gap-3 text-xs mb-1.5">
+              <span class="tabular-data font-semibold text-vermilion">01 · 06:12 AM</span>
+              <span class="text-hairline">·</span>
+              <span class="text-muted tabular-data">Depot North</span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-display font-bold text-charcoal mb-2 group-hover:text-vermilion transition-colors heading-balanced">
+              The 6 AM Breakdown Detection
+            </h3>
+            <p class="text-sm sm:text-[15px] text-secondary leading-relaxed mb-3 max-w-lg">
+              Overnight sensor drift triggers a pre-dawn telemetry alert on vehicle KA-01-MX-3434 before drivers arrive at the yard.
+            </p>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-tag bg-canvas border border-hairline text-xs text-secondary tabular-data">
+              <span class="w-1.5 h-1.5 rounded-full bg-vermilion animate-pulse"></span>
+              <span>CAN bus alert: Pre-ignition hydraulic pressure threshold dip (-14%)</span>
+            </div>
+          </div>
+
+          <!-- Chapter 02 -->
+          <div class="story-chapter cursor-pointer group relative opacity-40 hover:opacity-75 transition-opacity duration-200" data-ch="2" onclick="setScrollyChapter(2)">
+            <span class="story-dot absolute -left-[27px] sm:-left-[35px] top-1.5 w-3 h-3 rounded-full border-2 bg-canvas border-borderStrong transition-colors"></span>
+            <div class="flex items-center gap-3 text-xs mb-1.5">
+              <span class="tabular-data font-semibold text-cobalt">02 · 06:18 AM</span>
+              <span class="text-hairline">·</span>
+              <span class="text-muted tabular-data">Telemetry Cloud</span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-display font-bold text-charcoal mb-2 group-hover:text-vermilion transition-colors heading-balanced">
+              Instant Diagnostic Triage
+            </h3>
+            <p class="text-sm sm:text-[15px] text-secondary leading-relaxed mb-3 max-w-lg">
+              Engine control unit streams raw diagnostic codes. Telfay instantly decodes DTC telemetry without requiring physical OBD cables.
+            </p>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-tag bg-canvas border border-hairline text-xs text-secondary tabular-data">
+              <span class="w-1.5 h-1.5 rounded-full bg-cobalt"></span>
+              <span>Parsed: DTC P0552 (Power Steering / Brake Fluid Sensor low circuit)</span>
+            </div>
+          </div>
+
+          <!-- Chapter 03 -->
+          <div class="story-chapter cursor-pointer group relative opacity-40 hover:opacity-75 transition-opacity duration-200" data-ch="3" onclick="setScrollyChapter(3)">
+            <span class="story-dot absolute -left-[27px] sm:-left-[35px] top-1.5 w-3 h-3 rounded-full border-2 bg-canvas border-borderStrong transition-colors"></span>
+            <div class="flex items-center gap-3 text-xs mb-1.5">
+              <span class="tabular-data font-semibold text-attention-text">03 · 06:35 AM</span>
+              <span class="text-hairline">·</span>
+              <span class="text-muted tabular-data">Workshop Automated</span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-display font-bold text-charcoal mb-2 group-hover:text-vermilion transition-colors heading-balanced">
+              Zero-Friction Work Orders
+            </h3>
+            <p class="text-sm sm:text-[15px] text-secondary leading-relaxed mb-3 max-w-lg">
+              Telfay auto-initiates Work Order #WO-8821, verifies depot parts inventory, and reserves primary technician bay inspection.
+            </p>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-tag bg-canvas border border-hairline text-xs text-secondary tabular-data">
+              <span class="w-1.5 h-1.5 rounded-full bg-attention-dot"></span>
+              <span>Inventory matched: OEM Brake Caliper Assembly [Depot Shelf B-12]</span>
+            </div>
+          </div>
+
+          <!-- Chapter 04 -->
+          <div class="story-chapter cursor-pointer group relative opacity-40 hover:opacity-75 transition-opacity duration-200" data-ch="4" onclick="setScrollyChapter(4)">
+            <span class="story-dot absolute -left-[27px] sm:-left-[35px] top-1.5 w-3 h-3 rounded-full border-2 bg-canvas border-borderStrong transition-colors"></span>
+            <div class="flex items-center gap-3 text-xs mb-1.5">
+              <span class="tabular-data font-semibold text-healthy-text">04 · 09:10 AM</span>
+              <span class="text-hairline">·</span>
+              <span class="text-muted tabular-data">Compliance Ledger</span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-display font-bold text-charcoal mb-2 group-hover:text-vermilion transition-colors heading-balanced">
+              Complete Asset History
+            </h3>
+            <p class="text-sm sm:text-[15px] text-secondary leading-relaxed mb-3 max-w-lg">
+              Lead tech digital sign-off locks full lifecycle audit log and syncs insurer warranty claim with zero manual paperwork.
+            </p>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-tag bg-canvas border border-hairline text-xs text-secondary tabular-data">
+              <span class="w-1.5 h-1.5 rounded-full bg-healthy-dot"></span>
+              <span>Status: 100% Certified Road Ready · Warranty Claim Auto-Generated</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Viewport-Centered Pinned Instrument Panel -->
+        <div class="lg:col-span-6 lg:sticky lg:top-28">
+          <div class="bg-surface rounded-panel border border-hairline overflow-hidden">
+            <!-- Panel Top Indicator Bar -->
+            <div class="px-5 py-3.5 bg-canvas border-b border-hairline flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2 tabular-data text-secondary">
+                <span class="w-2 h-2 rounded-full bg-vermilion animate-pulse"></span>
+                <span id="frameChapterTitle" class="font-semibold text-charcoal">
+                  CHAPTER 01: THE 6 AM BREAKDOWN DETECTION
+                </span>
+              </div>
+              <span class="tabular-data text-muted bg-hover px-2 py-0.5 rounded-[4px] border border-hairline">
+                VIN: 9F200XLA89
+              </span>
+            </div>
+
+            <!-- Dynamic Sticky Panel Body: Damped Cross-Fade Transitions -->
+            <div class="p-5 sm:p-7 min-h-[340px] flex flex-col justify-between">
+              <!-- View 1 -->
+              <div id="storyFrame1" class="telemetry-frame-view is-active space-y-4">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <span class="text-[10px] tabular-data text-vermilion font-bold uppercase tracking-eyebrow">
+                      Early Warning Signal
+                    </span>
+                    <h4 class="text-lg font-bold text-charcoal mt-0.5">Vehicle KA-01-MX-3434</h4>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-tag text-xs font-semibold bg-vermilion text-white tabular-data">
+                    Critical Alert
+                  </span>
+                </div>
+                <div class="p-3.5 rounded-tag border border-vermilion-border bg-vermilion-light space-y-1.5">
+                  <div class="text-xs font-semibold text-vermilion">Telemetry Sensor Threshold Breach</div>
+                  <div class="text-xs sm:text-sm text-charcoal font-medium">
+                    Brake fluid line pressure dropped below 820 kPa threshold.
+                  </div>
+                  <div class="text-[11px] tabular-data text-muted">
+                    Triggered at 06:12:04 AM · Auto-logged by Telfay Gateway
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 text-xs tabular-data">
+                  <div class="p-3 bg-canvas rounded-tag border border-hairline">
+                    <div class="text-muted">Depot Location</div>
+                    <div class="font-bold text-charcoal mt-1">Bay B-04 (North)</div>
+                  </div>
+                  <div class="p-3 bg-canvas rounded-tag border border-hairline">
+                    <div class="text-muted">Odometer Reading</div>
+                    <div class="font-bold text-charcoal mt-1">42,890 KM</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- View 2 -->
+              <div id="storyFrame2" class="telemetry-frame-view space-y-4">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <span class="text-[10px] tabular-data text-cobalt font-bold uppercase tracking-eyebrow">
+                      CAN Bus Deep Diagnostic
+                    </span>
+                    <h4 class="text-lg font-bold text-charcoal mt-0.5">DTC Code: P0552 Decoded</h4>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-tag text-xs font-semibold bg-[#EFF6FF] text-cobalt border border-[#BFDBFE] tabular-data">
+                    Diagnostic Pass
+                  </span>
+                </div>
+                <div class="p-3.5 rounded-tag border border-[#BFDBFE] bg-[#EFF6FF]/60 space-y-1.5">
+                  <div class="text-xs font-semibold text-cobalt">Sub-system Identification</div>
+                  <div class="text-xs sm:text-sm text-charcoal font-medium">
+                    Power Steering / Brake Fluid Sensor - Circuit Low Input.
+                  </div>
+                  <div class="text-[11px] tabular-data text-secondary">
+                    OBD Severity Rating: Level 2 (Service prior to dispatch)
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="flex justify-between text-xs tabular-data">
+                    <span class="text-muted">Diagnostic Confidence Score</span>
+                    <span class="font-bold text-charcoal">99.4% Match</span>
+                  </div>
+                  <div class="w-full bg-[#EAEAE5] rounded-[2px] h-2">
+                    <div class="bg-cobalt h-2 rounded-[2px]" style="width: 99.4%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- View 3 -->
+              <div id="storyFrame3" class="telemetry-frame-view space-y-4">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <span class="text-[10px] tabular-data text-attention-text font-bold uppercase tracking-eyebrow">
+                      Automated Dispatch
+                    </span>
+                    <h4 class="text-lg font-bold text-charcoal mt-0.5">Work Order #WO-8821</h4>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-tag text-xs font-semibold bg-attention-bg text-attention-text border border-attention-border tabular-data">
+                    Auto-Assigned
+                  </span>
+                </div>
+                <div class="p-3.5 rounded-tag border border-attention-border bg-attention-bg space-y-1.5">
+                  <div class="text-xs font-semibold text-attention-text">Lead Technician Allocation</div>
+                  <div class="text-xs sm:text-sm text-charcoal font-medium">
+                    Marco Rossi assigned to Bay 2 · Parts reserved in locker.
+                  </div>
+                  <div class="text-[11px] tabular-data text-secondary">
+                    Parts: #BRK-CAL-99 OEM Caliper Kit · Estimated: 45 min
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 text-xs tabular-data">
+                  <div class="p-3 bg-canvas rounded-tag border border-hairline">
+                    <div class="text-muted">Driver Replacement</div>
+                    <div class="font-bold text-charcoal mt-1">Vehicle #MH-02 Rerouted</div>
+                  </div>
+                  <div class="p-3 bg-canvas rounded-tag border border-hairline">
+                    <div class="text-muted">Delivery Impact</div>
+                    <div class="font-bold text-healthy-text mt-1">0 min Delay (Zero SLA breach)</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- View 4 -->
+              <div id="storyFrame4" class="telemetry-frame-view space-y-4">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <span class="text-[10px] tabular-data text-healthy-text font-bold uppercase tracking-eyebrow">
+                      Asset Audit & Sign-off
+                    </span>
+                    <h4 class="text-lg font-bold text-charcoal mt-0.5">Certified Road Ready</h4>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-tag text-xs font-semibold bg-healthy-bg text-healthy-text border border-healthy-border tabular-data">
+                    Verified Active
+                  </span>
+                </div>
+                <div class="p-3.5 rounded-tag border border-healthy-border bg-healthy-bg space-y-1.5">
+                  <div class="text-xs font-semibold text-healthy-text">Digital Compliance Pass Certificate</div>
+                  <div class="text-xs sm:text-sm text-charcoal font-medium">
+                    Work Order Closed · 100% Telemetry Pass · Audit trail locked.
+                  </div>
+                  <div class="text-[11px] tabular-data text-secondary">
+                    Hash: 8bfa92...ec41 · Synced with insurer warranty ledger
+                  </div>
+                </div>
+                <div class="p-3 bg-canvas rounded-tag border border-hairline flex items-center justify-between text-xs tabular-data">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-healthy-dot"></span>
+                    <span class="font-semibold text-charcoal">Vehicle Health Index</span>
+                  </div>
+                  <span class="font-bold text-healthy-text text-sm">99.8% Perfect</span>
+                </div>
+              </div>
+
+              <!-- Bottom Stepper with Clickable Step Buttons -->
+              <div class="pt-4 border-t border-hairline flex items-center justify-between text-xs">
+                <span class="text-muted tabular-data">Click step to jump:</span>
+                <div class="flex items-center gap-2 tabular-data font-semibold">
+                  <button id="stepBtn1" onclick="setScrollyChapter(1)" class="w-6 h-6 rounded-tag flex items-center justify-center text-[11px] bg-charcoal text-white font-bold transition-colors">1</button>
+                  <button id="stepBtn2" onclick="setScrollyChapter(2)" class="w-6 h-6 rounded-tag flex items-center justify-center text-[11px] bg-hover text-secondary hover:bg-hairline transition-colors">2</button>
+                  <button id="stepBtn3" onclick="setScrollyChapter(3)" class="w-6 h-6 rounded-tag flex items-center justify-center text-[11px] bg-hover text-secondary hover:bg-hairline transition-colors">3</button>
+                  <button id="stepBtn4" onclick="setScrollyChapter(4)" class="w-6 h-6 rounded-tag flex items-center justify-center text-[11px] bg-hover text-secondary hover:bg-hairline transition-colors">4</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 5. HOW IT WORKS SECTION                   -->
+    <!-- ========================================== -->
+    <section id="how-it-works" class="max-w-7xl mx-auto px-6 sm:px-8 py-16 sm:py-20 border-t border-hairline" data-purpose="how-it-works">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        <div class="lg:col-span-5 space-y-5">
+          <div class="text-[11px] font-medium tracking-eyebrow text-muted uppercase">
+            GET STARTED AT YOUR PACE
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-display font-bold tracking-tight text-charcoal leading-tight heading-balanced">
+            Simple to start. Ready for the day-to-day.
+          </h2>
+          <p class="text-sm sm:text-base text-secondary leading-relaxed">
+            Bring your fleet into one place and build a routine that works for your team.
+          </p>
+          <div>
+            <button onclick="openAuthModal('signup')" class="inline-flex items-center text-sm sm:text-base font-semibold text-vermilion hover:text-vermilion-hover gap-1.5 group">
+              <span>Create your Telfay workspace</span>
+              <span class="transform group-hover:translate-x-1 transition-transform">→</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-3.5">
+          <!-- Step 01 -->
+          <div class="p-5 sm:p-6 rounded-panel bg-surface border border-hairline flex items-start gap-4 sm:gap-5 hover:bg-hover transition-colors">
+            <div class="w-9 h-9 rounded-tag bg-vermilion-light border border-vermilion-border flex items-center justify-center text-xs font-bold tabular-data text-vermilion flex-shrink-0">
+              01
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-semibold text-charcoal">Set up your workspace</h3>
+              <p class="text-xs sm:text-sm text-secondary mt-1 leading-relaxed">
+                Create an account and import or register your fleet inventory in minutes.
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 02 -->
+          <div class="p-5 sm:p-6 rounded-panel bg-surface border border-hairline flex items-start gap-4 sm:gap-5 hover:bg-hover transition-colors">
+            <div class="w-9 h-9 rounded-tag bg-healthy-bg border border-healthy-border flex items-center justify-center text-xs font-bold tabular-data text-healthy-text flex-shrink-0">
+              02
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-semibold text-charcoal">See the full picture</h3>
+              <p class="text-xs sm:text-sm text-secondary mt-1 leading-relaxed">
+                Review live CAN telemetry, active DTC diagnostic alerts, and maintenance cadence.
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 03 -->
+          <div class="p-5 sm:p-6 rounded-panel bg-surface border border-hairline flex items-start gap-4 sm:gap-5 hover:bg-hover transition-colors">
+            <div class="w-9 h-9 rounded-tag bg-hover border border-borderStrong flex items-center justify-center text-xs font-bold tabular-data text-charcoal flex-shrink-0">
+              03
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-semibold text-charcoal">Keep work moving</h3>
+              <p class="text-xs sm:text-sm text-secondary mt-1 leading-relaxed">
+                Auto-generate work orders, dispatch shop technicians, and seal compliance audit logs.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 6. DARK CTA BANNER                        -->
+    <!-- ========================================== -->
+    <section class="max-w-7xl mx-auto px-6 sm:px-8 py-8 pb-16 sm:pb-20" data-purpose="call-to-action">
+      <div class="rounded-panel bg-charcoal text-white p-8 sm:p-12 lg:p-14 border border-[#2B2B28] flex flex-col md:flex-row md:items-center md:justify-between gap-8">
+        <div class="space-y-2.5 max-w-xl">
+          <div class="text-[11px] font-medium tracking-eyebrow text-vermilion uppercase">
+            YOUR TELFAY WORKSPACE
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-display font-bold tracking-tight text-white leading-tight heading-balanced">
+            Bring your fleet into clearer view.
+          </h2>
+          <p class="text-[#A6A69F] text-sm sm:text-base leading-relaxed">
+            Get started with Telfay and organize your operations in one place.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-4 flex-shrink-0">
+          <button onclick="openAuthModal('signup')" class="btn-swiss-primary inline-flex items-center justify-center px-6 py-3 text-sm sm:text-base font-semibold gap-2 group">
+            <span>Get Started</span>
+            <span class="transform group-hover:translate-x-1 transition-transform">→</span>
+          </button>
+          <button onclick="openAuthModal('signin')" class="inline-flex items-center justify-center px-4 py-3 rounded-tag text-sm sm:text-base font-medium text-white hover:text-[#D4D4CE] transition-colors">
+            Sign In
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================== -->
+  <!-- 7. FOOTER                                  -->
+  <!-- ========================================== -->
+  <footer class="w-full border-t border-hairline bg-canvas py-8 sm:py-10" data-purpose="footer">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-secondary">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-tag border border-hairline bg-surface flex items-center justify-center p-1.5 text-vermilion">
+          <svg class="w-full h-full" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M12 2L4 5.5V11.5C4 16.5 7.5 20.8 12 22C16.5 20.8 20 16.5 20 11.5V5.5L12 2Z" stroke="#181816" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M8.5 12.5L12 9M12 9L15.5 12.5M12 9V17" stroke="#D9481E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <span class="font-display font-bold text-sm text-charcoal">Telfay</span>
+      </div>
+      <div class="text-center text-secondary">
+        Clearer fleet operations, all in one place.
+      </div>
+      <div class="tabular-data text-muted">
+        © 2026 Telfay. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- 8. AUTHENTICATION & ONBOARDING MODAL       -->
+  <!-- ========================================== -->
+  <div id="authModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 hidden">
+    <!-- Backdrop (rgba(24, 24, 22, 0.40)) -->
+    <div class="fixed inset-0 bg-[#181816]/40 backdrop-blur-xs transition-opacity" onclick="closeAuthModal()"></div>
+
+    <!-- Modal Container: 480px max width, 6px radius, hairline border -->
+    <div class="relative z-10 w-full max-w-[480px] bg-surface rounded-panel border border-borderStrong overflow-hidden">
+      <!-- Header -->
+      <div class="px-6 py-4 bg-canvas border-b border-hairline flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-6 h-6 rounded-tag border border-hairline bg-surface flex items-center justify-center p-1 text-vermilion">
+            <svg class="w-full h-full" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L4 5.5V11.5C4 16.5 7.5 20.8 12 22C16.5 20.8 20 16.5 20 11.5V5.5L12 2Z" stroke="#181816" stroke-width="2" />
+              <path d="M8.5 12.5L12 9M12 9L15.5 12.5M12 9V17" stroke="#D9481E" stroke-width="2" />
+            </svg>
+          </div>
+          <span class="font-display font-semibold text-sm text-charcoal">Telfay Fleet Workspace</span>
+        </div>
+        <button onclick="closeAuthModal()" class="w-7 h-7 rounded-tag flex items-center justify-center text-muted hover:text-charcoal hover:bg-hover transition-colors" aria-label="Close dialog">
+          ✕
+        </button>
+      </div>
+
+      <!-- Content -->
+      <div class="p-6 sm:p-7 space-y-5">
+        <!-- Switcher -->
+        <div class="grid grid-cols-2 p-1 bg-[#F1F0EC] rounded-tag border border-hairline text-xs font-semibold">
+          <button id="modalTabSignup" onclick="setModalMode('signup')" class="py-1.5 rounded-[3px] bg-surface text-charcoal shadow-xs transition-colors">
+            Create Workspace
+          </button>
+          <button id="modalTabSignin" onclick="setModalMode('signin')" class="py-1.5 rounded-[3px] text-secondary hover:text-charcoal transition-colors">
+            Sign In
+          </button>
+        </div>
+
+        <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+          <div id="modalFieldOrg" class="space-y-1.5">
+            <label class="text-xs font-semibold text-charcoal flex justify-between">
+              <span>Fleet Organization Name <span class="text-vermilion">*</span></span>
+            </label>
+            <input type="text" placeholder="e.g. Apex Logistics North" class="w-full px-3 py-2 text-xs sm:text-sm bg-[#FAFAF9] border border-borderStrong rounded-tag text-charcoal placeholder:text-muted focus:outline-none focus:border-vermilion focus:ring-2 focus:ring-vermilion/20" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-charcoal flex justify-between">
+              <span>Work Email <span class="text-vermilion">*</span></span>
+            </label>
+            <input type="email" required placeholder="dispatcher@company.com" class="w-full px-3 py-2 text-xs sm:text-sm bg-[#FAFAF9] border border-borderStrong rounded-tag text-charcoal placeholder:text-muted focus:outline-none focus:border-vermilion focus:ring-2 focus:ring-vermilion/20" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-charcoal flex justify-between">
+              <span>Password <span class="text-vermilion">*</span></span>
+              <a href="#reset" class="text-cobalt text-[11px] hover:underline">Forgot password?</a>
+            </label>
+            <input type="password" required placeholder="••••••••••••" class="w-full px-3 py-2 text-xs sm:text-sm bg-[#FAFAF9] border border-borderStrong rounded-tag text-charcoal placeholder:text-muted focus:outline-none focus:border-vermilion focus:ring-2 focus:ring-vermilion/20" />
+          </div>
+
+          <div class="pt-2 flex items-center justify-end gap-3">
+            <button type="button" onclick="closeAuthModal()" class="btn-swiss-secondary px-4 py-2 text-xs sm:text-sm font-medium">
+              Cancel
+            </button>
+            <button id="modalSubmitBtn" type="submit" class="btn-swiss-primary px-5 py-2 text-xs sm:text-sm font-semibold">
+              Launch Workspace
+            </button>
+          </div>
+        </form>
+
+        <div id="modalSuccessMsg" class="hidden p-4 rounded-tag bg-healthy-bg border border-healthy-border text-center space-y-1">
+          <div class="text-sm font-semibold text-healthy-text">✓ Access Granted</div>
+          <div class="text-xs text-secondary">Redirecting to your active fleet control room...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 9. CLIENT INTERACTION SCRIPT               -->
+  <!-- ========================================== -->
+  <script>
+    // --- 1. Hero Sandbox Role Switching ---
+    function setSandboxRole(role) {
+      const viewManager = document.getElementById('viewManager');
+      const viewDriver = document.getElementById('viewDriver');
+      const btnManager = document.getElementById('btnRoleManager');
+      const btnDriver = document.getElementById('btnRoleDriver');
+
+      if (role === 'driver') {
+        viewManager.classList.add('hidden');
+        viewDriver.classList.remove('hidden');
+
+        btnManager.className = 'px-2.5 sm:px-3 py-1 rounded-[3px] text-secondary hover:text-charcoal transition-all flex items-center gap-1.5';
+        btnDriver.className = 'px-2.5 sm:px-3 py-1 rounded-[3px] bg-surface text-charcoal font-semibold border border-hairline transition-all flex items-center gap-1.5';
+      } else {
+        viewDriver.classList.add('hidden');
+        viewManager.classList.remove('hidden');
+
+        btnDriver.className = 'px-2.5 sm:px-3 py-1 rounded-[3px] text-secondary hover:text-charcoal transition-all flex items-center gap-1.5';
+        btnManager.className = 'px-2.5 sm:px-3 py-1 rounded-[3px] bg-surface text-charcoal font-semibold border border-hairline transition-all flex items-center gap-1.5';
+      }
+    }
+
+    // --- 2. Hero Manager Tab Switching without display:none snapping ---
+    function setManagerTab(tab) {
+      const tabs = ['vehicles', 'diagnostics', 'requests'];
+      tabs.forEach(t => {
+        const panel = document.getElementById('tabPanel' + t.charAt(0).toUpperCase() + t.slice(1));
+        const btn = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (panel) panel.classList.remove('is-active');
+        if (btn) btn.className = 'px-2.5 py-1 rounded-[3px] text-secondary hover:text-charcoal transition-all flex items-center gap-1';
+      });
+
+      const activePanel = document.getElementById('tabPanel' + tab.charAt(0).toUpperCase() + tab.slice(1));
+      const activeBtn = document.getElementById('tabBtn' + tab.charAt(0).toUpperCase() + tab.slice(1));
+      if (activePanel) activePanel.classList.add('is-active');
+      if (activeBtn) activeBtn.className = 'px-2.5 py-1 rounded-[3px] bg-surface text-charcoal font-semibold border border-hairline transition-all flex items-center gap-1';
+    }
+
+    // --- 3. Connected State: Driver Simulator Submission ---
+    let currentDriverTag = 'Brake Wear / Vibration';
+    let workOrderCount = 3;
+
+    function selectDriverTag(btn, tagName) {
+      currentDriverTag = tagName;
+      document.querySelectorAll('.driver-tag-btn').forEach(b => {
+        b.className = 'driver-tag-btn px-2 py-2 rounded-tag border border-hairline bg-surface text-secondary hover:border-charcoal text-center transition-colors text-[11px] font-medium';
+      });
+      btn.className = 'driver-tag-btn px-2 py-2 rounded-tag border text-center transition-colors text-[11px] border-vermilion-border bg-vermilion-light text-vermilion font-semibold';
+    }
+
+    function handleDriverSubmit() {
+      const btn = document.getElementById('driverSubmitBtn');
+      const successMsg = document.getElementById('driverSyncSuccess');
+      btn.innerHTML = '<span>Transmitting CAN Telematics...</span>';
+      btn.classList.add('opacity-60', 'pointer-events-none');
+
+      setTimeout(() => {
+        btn.innerHTML = '<span>Ticket Transmitted</span>';
+        btn.classList.remove('opacity-60', 'pointer-events-none');
+        successMsg.classList.remove('hidden');
+
+        // Increment Work Order Count (3 -> 4)
+        workOrderCount = 4;
+        const countBadge = document.getElementById('requestsBadgeCount');
+        const countDisplay = document.getElementById('woCountDisplay');
+        if (countBadge) countBadge.textContent = '4';
+        if (countDisplay) countDisplay.textContent = '4';
+
+        // Prepend Live Alert to Dispatcher feed
+        const feed = document.getElementById('incidentsFeed');
+        if (feed && !document.getElementById('liveDispatchedAlert')) {
+          const newAlert = document.createElement('div');
+          newAlert.id = 'liveDispatchedAlert';
+          newAlert.className = 'p-2.5 rounded-tag border border-vermilion-border bg-vermilion-light text-xs flex items-center justify-between gap-3 animate-fade-in';
+          newAlert.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-vermilion animate-pulse flex-shrink-0"></span>
+              <span class="tabular-data font-semibold text-charcoal">KA-01-MX-3434</span>
+              <span class="text-secondary truncate text-[11px]">· Driver Report: ${currentDriverTag} Dispatched</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-[4px] text-[11px] font-medium bg-vermilion text-white whitespace-nowrap">
+              Just Now
+            </span>
+          `;
+          feed.insertBefore(newAlert, feed.firstChild);
+        }
+
+        // Prepend New Work Order
+        const woList = document.getElementById('workOrdersList');
+        if (woList && !document.getElementById('liveDispatchedWO')) {
+          const newWo = document.createElement('div');
+          newWo.id = 'liveDispatchedWO';
+          newWo.className = 'p-3 rounded-tag border border-hairline bg-surface flex items-center justify-between text-xs hover:bg-hover transition-colors';
+          newWo.innerHTML = `
+            <div>
+              <div class="font-semibold text-charcoal">
+                <span class="tabular-data text-vermilion mr-1">WO-8822:</span>Emergency Triage: ${currentDriverTag}
+              </div>
+              <div class="text-[11px] text-secondary mt-0.5">Auto-Dispatched to Bay 2 · Parts Reserved</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-[4px] text-[11px] font-medium tabular-data bg-attention-bg text-attention-text border border-attention-border">
+              In Queue
+            </span>
+          `;
+          woList.insertBefore(newWo, woList.firstChild);
+        }
+      }, 700);
+    }
+
+    // --- 4. Scrollytelling Chapter Activation ---
+    const chapterTitles = {
+      1: 'CHAPTER 01: THE 6 AM BREAKDOWN DETECTION',
+      2: 'CHAPTER 02: INSTANT DIAGNOSTIC TRIAGE',
+      3: 'CHAPTER 03: ZERO-FRICTION WORK ORDERS',
+      4: 'CHAPTER 04: COMPLETE ASSET HISTORY'
+    };
+
+    function setScrollyChapter(num) {
+      // Update Right Pinned Frames
+      for (let i = 1; i <= 4; i++) {
+        const frame = document.getElementById('storyFrame' + i);
+        const stepBtn = document.getElementById('stepBtn' + i);
+        if (frame) frame.classList.toggle('is-active', i === num);
+        if (stepBtn) {
+          if (i === num) {
+            stepBtn.className = 'w-6 h-6 rounded-tag flex items-center justify-center text-[11px] bg-charcoal text-white font-bold transition-colors';
+          } else {
+            stepBtn.className = 'w-6 h-6 rounded-tag flex items-center justify-center text-[11px] bg-hover text-secondary hover:bg-hairline transition-colors';
+          }
+        }
+      }
+
+      // Update Frame Title
+      const titleEl = document.getElementById('frameChapterTitle');
+      if (titleEl && chapterTitles[num]) {
+        titleEl.textContent = chapterTitles[num];
+      }
+
+      // Update Left Narrative items & Dots
+      document.querySelectorAll('.story-chapter').forEach(ch => {
+        const id = parseInt(ch.getAttribute('data-ch'), 10);
+        const dot = ch.querySelector('.story-dot');
+        if (id === num) {
+          ch.classList.remove('opacity-40');
+          ch.classList.add('opacity-100');
+          if (dot) {
+            dot.className = 'story-dot absolute -left-[27px] sm:-left-[35px] top-1.5 w-3 h-3 rounded-full border-2 bg-vermilion border-surface ring-2 ring-vermilion transition-colors';
+          }
+        } else {
+          ch.classList.add('opacity-40');
+          ch.classList.remove('opacity-100');
+          if (dot) {
+            dot.className = 'story-dot absolute -left-[27px] sm:-left-[35px] top-1.5 w-3 h-3 rounded-full border-2 bg-canvas border-borderStrong transition-colors';
+          }
+        }
+      });
+
+      // Update Mobile chapter buttons
+      document.querySelectorAll('.chapter-mobile-btn').forEach(btn => {
+        const id = parseInt(btn.getAttribute('data-mobile-ch'), 10);
+        if (id === num) {
+          btn.className = 'chapter-mobile-btn px-3 py-1.5 rounded-tag text-xs whitespace-nowrap font-medium transition-colors border bg-charcoal text-white border-charcoal';
+        } else {
+          btn.className = 'chapter-mobile-btn px-3 py-1.5 rounded-tag text-xs whitespace-nowrap font-medium transition-colors border bg-surface text-secondary border-hairline hover:border-charcoal';
+        }
+      });
+
+      // Update Vertical Progress Rail Fill
+      const progressFill = document.getElementById('railProgressFill');
+      if (progressFill) {
+        const pct = ((num - 1) / 3) * 100;
+        progressFill.style.height = pct + '%';
+      }
+    }
+
+    // Scroll Listener for Narrative Rail
+    window.addEventListener('scroll', () => {
+      const chapters = document.querySelectorAll('.story-chapter');
+      const winH = window.innerHeight;
+
+      chapters.forEach(ch => {
+        const rect = ch.getBoundingClientRect();
+        const id = parseInt(ch.getAttribute('data-ch'), 10);
+        if (rect.top <= winH * 0.45 && rect.bottom >= winH * 0.25) {
+          setScrollyChapter(id);
+        }
+      });
+    }, { passive: true });
+
+    // --- 5. Interactive Swiss Modal Dialog ---
+    function openAuthModal(mode) {
+      const modal = document.getElementById('authModal');
+      modal.classList.remove('hidden');
+      setModalMode(mode);
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('authModal');
+      modal.classList.add('hidden');
+      const form = document.getElementById('authForm');
+      const successMsg = document.getElementById('modalSuccessMsg');
+      if (form) form.classList.remove('hidden');
+      if (successMsg) successMsg.classList.add('hidden');
+    }
+
+    function setModalMode(mode) {
+      const tabSignup = document.getElementById('modalTabSignup');
+      const tabSignin = document.getElementById('modalTabSignin');
+      const fieldOrg = document.getElementById('modalFieldOrg');
+      const submitBtn = document.getElementById('modalSubmitBtn');
+
+      if (mode === 'signin') {
+        tabSignin.className = 'py-1.5 rounded-[3px] bg-surface text-charcoal shadow-xs transition-colors';
+        tabSignup.className = 'py-1.5 rounded-[3px] text-secondary hover:text-charcoal transition-colors';
+        fieldOrg.classList.add('hidden');
+        submitBtn.textContent = 'Sign In';
+      } else {
+        tabSignup.className = 'py-1.5 rounded-[3px] bg-surface text-charcoal shadow-xs transition-colors';
+        tabSignin.className = 'py-1.5 rounded-[3px] text-secondary hover:text-charcoal transition-colors';
+        fieldOrg.classList.remove('hidden');
+        submitBtn.textContent = 'Launch Workspace';
+      }
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const form = document.getElementById('authForm');
+      const successMsg = document.getElementById('modalSuccessMsg');
+      form.classList.add('hidden');
+      successMsg.classList.remove('hidden');
+      setTimeout(() => {
+        closeAuthModal();
+      }, 1400);
+    }
+
+    // Close on ESC key
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAuthModal();
+    });
+
+    // Wire Dead Anchors
+    document.querySelectorAll('a[href="#signin"]').forEach(a => {
+      a.addEventListener('click', (e) => { e.preventDefault(); openAuthModal('signin'); });
+    });
+    document.querySelectorAll('a[href="#signup"], a[href="#get-started"]').forEach(a => {
+      a.addEventListener('click', (e) => { e.preventDefault(); openAuthModal('signup'); });
+    });
+
+    // --- 6. Scoped Three.js Mesh (Confined Behind Hero Card, GPU-Safe) ---
+    (function initScopedThreeMesh() {
+      const container = document.getElementById('threejs-hero-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const width = container.clientWidth || 540;
+      const height = container.clientHeight || 580;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, width / height, 1, 1000);
+      camera.position.z = 175;
+      camera.position.y = 12;
+
+      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      container.appendChild(renderer.domElement);
+
+      const group = new THREE.Group();
+      scene.add(group);
+
+      const nodeCount = 38;
+      const nodes = [];
+      const nodeGeometry = new THREE.BufferGeometry();
+      const positions = new Float32Array(nodeCount * 3);
+
+      for (let i = 0; i < nodeCount; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(Math.random() * 2 - 1);
+        const radius = 62 + (Math.random() * 8 - 4);
+
+        const x = radius * Math.sin(phi) * Math.cos(theta);
+        const y = radius * 0.42 * Math.sin(phi) * Math.sin(theta);
+        const z = radius * Math.cos(phi);
+
+        positions[i * 3] = x;
+        positions[i * 3 + 1] = y;
+        positions[i * 3 + 2] = z;
+        nodes.push(new THREE.Vector3(x, y, z));
+      }
+      nodeGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+      // Telemetry Pulse Points (Signal Vermilion)
+      const pMaterial = new THREE.PointsMaterial({
+        color: 0xD9481E,
+        size: 2.2,
+        transparent: true,
+        opacity: 0.65
+      });
+      const pointCloud = new THREE.Points(nodeGeometry, pMaterial);
+      group.add(pointCloud);
+
+      // Route Vector Lines (Warm Charcoal)
+      const lineMaterial = new THREE.LineBasicMaterial({
+        color: 0x181816,
+        transparent: true,
+        opacity: 0.16
+      });
+
+      const linePositions = [];
+      for (let i = 0; i < nodeCount; i++) {
+        for (let j = i + 1; j < nodeCount; j++) {
+          const dist = nodes[i].distanceTo(nodes[j]);
+          if (dist < 36) {
+            linePositions.push(nodes[i].x, nodes[i].y, nodes[i].z);
+            linePositions.push(nodes[j].x, nodes[j].y, nodes[j].z);
+          }
+        }
+      }
+      const lineGeometry = new THREE.BufferGeometry();
+      lineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+      const lines = new THREE.LineSegments(lineGeometry, lineMaterial);
+      group.add(lines);
+
+      if (prefersReducedMotion) {
+        group.rotation.x = 0.2;
+        group.rotation.y = 0.4;
+        renderer.render(scene, camera);
+        return;
+      }
+
+      let animationFrameId;
+      let isVisible = true;
+      let mouseX = 0, mouseY = 0;
+      let targetX = 0, targetY = 0;
+
+      window.addEventListener('mousemove', (e) => {
+        const halfW = window.innerWidth / 2;
+        const halfH = window.innerHeight / 2;
+        mouseX = (e.clientX - halfW) * 0.0004;
+        mouseY = (e.clientY - halfH) * 0.0004;
+      }, { passive: true });
+
+      function renderLoop() {
+        if (!isVisible) return;
+        animationFrameId = requestAnimationFrame(renderLoop);
+
+        targetX += (mouseX - targetX) * 0.05;
+        targetY += (mouseY - targetY) * 0.05;
+
+        group.rotation.y += 0.0014;
+        group.rotation.x = targetY * 0.4 + 0.14;
+        group.position.x = targetX * 14;
+        group.position.y = -targetY * 10;
+
+        renderer.render(scene, camera);
+      }
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          isVisible = entry.isIntersecting;
+          if (isVisible) {
+            cancelAnimationFrame(animationFrameId);
+            animationFrameId = requestAnimationFrame(renderLoop);
+          } else {
+            cancelAnimationFrame(animationFrameId);
+          }
+        });
+      }, { threshold: 0.05 });
+
+      observer.observe(container);
+      animationFrameId = requestAnimationFrame(renderLoop);
+
+      window.addEventListener('resize', () => {
+        const w = container.clientWidth || 540;
+        const h = container.clientHeight || 580;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
+    })();
+  </script>
+</body>
+</html>

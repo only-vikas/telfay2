@@ -1,0 +1,101 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #F7F7F5;
+  --bg-surface: #FFFFFF;
+  --bg-hover: #F1F0EC;
+  --bg-active-row: #EBEAE4;
+  --bg-serving: #FEF5F1;
+  --bg-input: #FAFAF9;
+  --bg-modal-overlay: rgba(24, 24, 22, 0.40);
+
+  --border-hairline: #E4E3DD;
+  --border-strong: #CFCBC2;
+  --border-serving: #F5C7B8;
+  --border-focus: #D9481E;
+
+  --text-primary: #181816;
+  --text-secondary: #57554E;
+  --text-muted: #6E6B63;
+  --text-on-accent: #FFFFFF;
+  --text-on-dark: #F7F7F5;
+
+  --accent-primary: #D9481E;
+  --accent-primary-hover: #BF3B15;
+  --accent-secondary: #1D4ED8;
+  --accent-secondary-hover: #1E40AF;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Strictly applied tabular figures for all monospace machine tokens */
+.tabular-data {
+  font-family: var(--font-mono), 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' on, 'zero' on;
+}
+
+/* Headings with tight tracking & text-wrap balance to prevent orphaned words */
+h1, h2, h3, .heading-balanced {
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+
+/* Keyboard accessibility baseline */
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Button micro-interactions: critically damped, 120ms, zero bounce */
+.btn-swiss-primary {
+  background-color: var(--accent-primary);
+  color: var(--text-on-accent);
+  border-radius: 4px;
+  transition: background-color 120ms ease-out, transform 80ms ease-out;
+}
+.btn-swiss-primary:hover {
+  background-color: var(--accent-primary-hover);
+}
+.btn-swiss-primary:active {
+  transform: translateY(1px);
+}
+
+.btn-swiss-secondary {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+}
+.btn-swiss-secondary:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--text-primary);
+}
+.btn-swiss-secondary:active {
+  transform: translateY(1px);
+}
+
+/* Smooth custom scrollbars for table panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-hairline);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}

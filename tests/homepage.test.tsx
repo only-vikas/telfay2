@@ -19,8 +19,12 @@ describe('Telfay Homepage Interactive & Accessibility Suite', () => {
     mockMatchMedia({ reducedMotion: true, desktop: true });
     render(<Home />);
 
-    // Hero copy & interactive sandbox immediately visible
-    expect(screen.getByText(/Keep your fleet moving, with everything in view/i)).toBeVisible();
+    // Hero copy, 3D stage, coordinate ticker, and interactive sandbox immediately visible
+    expect(screen.getByRole('heading', { name: /Keep your fleet moving, with everything in view/i })).toBeVisible();
+    expect(screen.getByTestId('hero-telemetry-stage')).toBeVisible();
+    expect(screen.getByTestId('hero-coordinate-ticker')).toHaveTextContent(
+      /LAT 12\.9716° N · LON 77\.5946° E · 18 UNITS ONLINE/
+    );
     await waitFor(() => {
       expect(screen.getByText(/Fleet Operations Hub/i)).toBeVisible();
     });
@@ -112,18 +116,21 @@ describe('Telfay Homepage Interactive & Accessibility Suite', () => {
 
     // Starts on Chapter 01
     expect(screen.getByText(/Early Warning Signal/i)).toBeVisible();
+    expect(screen.getByTestId('ch1-pressure-value')).toHaveTextContent(/820 kPa/i);
 
     // Click mobile horizontal pill for Chapter 02 Triage
     fireEvent.click(screen.getByRole('tab', { name: /02/i }));
     await waitFor(() => {
       expect(screen.getByText(/CAN Bus Deep Diagnostic/i)).toBeVisible();
-      expect(screen.getByText(/99\.4%/)).toBeVisible();
+      expect(screen.getByTestId('ch2-confidence-value')).toHaveTextContent(/99\.4%/);
+      expect(screen.getByText(/Circuit Low/i)).toBeVisible();
     });
 
     // Click desktop/stepper button for Chapter 03 Dispatch
     fireEvent.click(screen.getByRole('button', { name: /Jump to chapter 3/i }));
     await waitFor(() => {
       expect(screen.getByText(/Automated Dispatch/i)).toBeVisible();
+      expect(screen.getByText(/Shelf B-12 Caliper/i)).toBeVisible();
       expect(screen.getByText(/Marco Rossi assigned/i)).toBeVisible();
     });
 
@@ -131,6 +138,7 @@ describe('Telfay Homepage Interactive & Accessibility Suite', () => {
     fireEvent.click(screen.getByRole('tab', { name: /04/i }));
     await waitFor(() => {
       expect(screen.getByText(/Certified Road Ready/i)).toBeVisible();
+      expect(screen.getByTestId('ch4-hash-seal')).toHaveTextContent(/VERIFIED ROAD READY/i);
       expect(screen.getByText(/8bfa92\.\.\.ec41/i)).toBeVisible();
     });
   });

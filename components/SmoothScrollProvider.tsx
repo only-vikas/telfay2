@@ -12,9 +12,9 @@ interface SmoothScrollContextValue {
 }
 
 const SmoothScrollContext = createContext<SmoothScrollContextValue>({
-  scrollTo: () => {},
-  stop: () => {},
-  start: () => {},
+  scrollTo: () => { },
+  stop: () => { },
+  start: () => { },
   getLenis: () => null,
 });
 

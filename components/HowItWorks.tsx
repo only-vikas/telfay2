@@ -21,43 +21,40 @@ export function HowItWorks({ onOpenAuth }: HowItWorksProps) {
       ).matches;
 
       if (prefersReducedMotion || !sectionRef.current) return;
+      if (sectionRef.current.offsetHeight === 0) return;
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 80%',
-          once: true,
-        },
-      });
+      gsap.fromTo(
+        '.hiw-text',
+        { y: 18, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.24,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 85%',
+            once: true,
+          },
+        }
+      );
 
-      tl.from('.hiw-text', {
-        opacity: 0,
-        y: 18,
-        duration: 0.24,
-        ease: 'power3.out',
-      })
-        .from(
-          '.step-card',
-          {
-            opacity: 0,
-            y: 20,
-            duration: 0.24,
-            stagger: 0.1,
-            ease: 'power3.out',
+      gsap.fromTo(
+        '.step-card',
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          stagger: 0.1,
+          duration: 0.24,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 85%',
+            once: true,
           },
-          '-=0.14'
-        )
-        .from(
-          '.step-number',
-          {
-            opacity: 0,
-            scale: 0.94,
-            duration: 0.18,
-            stagger: 0.08,
-            ease: 'power3.out',
-          },
-          '-=0.2'
-        );
+        }
+      );
     },
     { scope: sectionRef }
   );

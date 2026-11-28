@@ -22,31 +22,40 @@ export function CtaBanner({ onOpenAuth }: CtaBannerProps) {
       ).matches;
 
       if (prefersReducedMotion || !sectionRef.current || !bannerRef.current) return;
+      if (sectionRef.current.offsetHeight === 0) return;
 
-      // Subtle scroll parallax depth
-      gsap.to(bannerRef.current, {
-        yPercent: -4,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: true,
-        },
-      });
+      // Subtle scroll-linked inner parallax (y: -12 -> 12) on the #181816 banner typography
+      gsap.fromTo(
+        '.cta-inner-copy',
+        { y: -12 },
+        {
+          y: 12,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        }
+      );
 
       // Content entrance (240ms critically damped)
-      gsap.from('.cta-content', {
-        opacity: 0,
-        y: 16,
-        duration: 0.24,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 85%',
-          once: true,
-        },
-      });
+      gsap.fromTo(
+        '.cta-content',
+        { opacity: 0, y: 16 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.24,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 85%',
+            once: true,
+          },
+        }
+      );
     },
     { scope: sectionRef }
   );
@@ -59,10 +68,10 @@ export function CtaBanner({ onOpenAuth }: CtaBannerProps) {
     >
       <div
         ref={bannerRef}
-        className="rounded-panel bg-charcoal text-white p-8 sm:p-12 lg:p-14 border border-[#2B2B28]"
+        className="rounded-panel bg-charcoal text-white p-8 sm:p-12 lg:p-14 border border-[#2B2B28] overflow-hidden"
       >
         <div className="cta-content flex flex-col md:flex-row md:items-center md:justify-between gap-8">
-          <div className="space-y-2.5 max-w-xl">
+          <div className="cta-inner-copy space-y-2.5 max-w-xl">
             <div className="text-[11px] font-medium tracking-eyebrow text-vermilion uppercase">
               YOUR TELFAY WORKSPACE
             </div>
@@ -81,7 +90,7 @@ export function CtaBanner({ onOpenAuth }: CtaBannerProps) {
               className="btn-swiss-primary inline-flex items-center justify-center px-6 py-3 text-sm sm:text-base font-semibold gap-2 group focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion"
             >
               <span>Get Started</span>
-              <span className="transform group-hover:translate-x-1 transition-transform duration-150">→</span>
+              <span className="transform group-hover:translate-x-1 transition-transform duration-[120ms] ease-out">→</span>
             </button>
 
             <button

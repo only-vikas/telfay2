@@ -38,10 +38,66 @@ interface HeroSandboxProps {
   onOpenAuth: (mode: 'signin' | 'signup') => void;
 }
 
+/**
+ * Isolated corner telemetry coordinate ticker and scroll-stage camera badge.
+ * Subscribes to quantized ScrollTrigger updates so HeroSandbox & WebGL Canvas never re-render on scroll.
+ */
+function TelemetryStageOverlay({
+  tickerUpdateRef,
+}: {
+  tickerUpdateRef: React.MutableRefObject<((progress: number) => void) | null>;
+}) {
+  const [quantizedProgress, setQuantizedProgress] = useState(0);
+
+  useEffect(() => {
+    tickerUpdateRef.current = (progress: number) => {
+      const next = Math.round(Math.min(1, Math.max(0, progress)) * 40) / 40;
+      setQuantizedProgress((prev) => (prev !== next ? next : prev));
+    };
+    return () => {
+      tickerUpdateRef.current = null;
+    };
+  }, [tickerUpdateRef]);
+
+  const lat = (12.9716 + quantizedProgress * 0.0142).toFixed(4);
+  const lon = (77.5946 + quantizedProgress * 0.0218).toFixed(4);
+  const cameraStage =
+    quantizedProgress < 0.33
+      ? 'CAM 01 · FRONT QUARTER'
+      : quantizedProgress < 0.72
+      ? 'CAM 02 · TELEMETRY SWEEP'
+      : 'CAM 03 · ROUTE OVERHEAD';
+
+  return (
+    <div className="pointer-events-none absolute top-2.5 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2">
+      <div
+        className="inline-flex items-center gap-1.5 bg-surface/95 border border-hairline rounded-tag px-2.5 py-1 text-[10px] sm:text-[11px] font-medium text-charcoal tabular-data"
+        data-testid="hero-coordinate-ticker"
+      >
+        <span className="w-1.5 h-1.5 rounded-full bg-vermilion flex-shrink-0"></span>
+        <span>
+          LAT {lat}° N · LON {lon}° E · 18 UNITS ONLINE
+        </span>
+      </div>
+
+      <div className="hidden sm:inline-flex items-center bg-surface/95 border border-hairline rounded-tag px-2 py-1 text-[10px] font-medium text-secondary tabular-data">
+        {cameraStage}
+      </div>
+    </div>
+  );
+}
+
+const HERO_HEADLINE_LINES = [
+  'Keep your fleet',
+  'moving, with',
+  'everything in view.',
+];
+
 export function HeroSandbox({ onOpenAuth }: HeroSandboxProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const heroCopyRef = useRef<HTMLDivElement>(null);
   const scrollProgressRef = useRef<number>(0);
+  const tickerUpdateRef = useRef<((progress: number) => void) | null>(null);
   const { scrollTo } = useSmoothScrollContext();
 
   const [isDesktop, setIsDesktop] = useState<boolean>(false);
@@ -76,6 +132,7 @@ export function HeroSandbox({ onOpenAuth }: HeroSandboxProps) {
         scrub: true,
         onUpdate: (self) => {
           scrollProgressRef.current = self.progress;
+          tickerUpdateRef.current?.(self.progress);
         },
       });
 
@@ -195,17 +252,33 @@ export function HeroSandbox({ onOpenAuth }: HeroSandboxProps) {
     <section
       ref={sectionRef}
       id="hero-section"
-      className="relative max-w-7xl mx-auto px-6 sm:px-8 pt-12 md:pt-16 pb-14 md:pb-20"
+      className="relative max-w-7xl mx-auto px-6 sm:px-8 pt-8 md:pt-12 pb-12 md:pb-16"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         {/* Left Hero Content Column */}
         <div ref={heroCopyRef} className="lg:col-span-6 space-y-6 pr-0 lg:pr-4">
           <div className="inline-block text-[11px] font-medium tracking-eyebrow text-muted uppercase">
             A CLEARER WAY TO RUN YOUR FLEET
           </div>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-[3.25rem] font-display font-bold tracking-tight text-charcoal leading-[1.12] heading-balanced">
-            Keep your fleet moving, with everything in view.
+          <h1 className="text-3xl sm:text-5xl lg:text-[2.85rem] xl:text-[3.25rem] font-display font-bold tracking-tight text-charcoal leading-[1.12] heading-balanced">
+            {HERO_HEADLINE_LINES.map((line, index) => (
+              <span key={line} className="block overflow-hidden">
+                <motion.span
+                  className="block"
+                  initial={prefersReducedMotion ? false : { y: '100%' }}
+                  animate={{ y: '0%' }}
+                  transition={{
+                    duration: 0.45,
+                    ease: [0.16, 1, 0.3, 1],
+                    delay: prefersReducedMotion ? 0 : index * 0.06,
+                  }}
+                >
+                  {line}
+                  {index < HERO_HEADLINE_LINES.length - 1 ? ' ' : ''}
+                </motion.span>
+              </span>
+            ))}
           </h1>
 
           <p className="text-base sm:text-lg text-secondary leading-relaxed max-w-xl">
@@ -245,20 +318,38 @@ export function HeroSandbox({ onOpenAuth }: HeroSandboxProps) {
           </p>
         </div>
 
-        {/* Right Hero Preview Card Column with Scoped 3D Fleet Scene / Mobile SVG Fallback */}
-        <div className="lg:col-span-6 relative">
-          {isDesktop ? (
-            <WebGLErrorBoundary fallback={<HeroSvgBackdrop />}>
-              <DynamicHeroScene
-                scrollProgressRef={scrollProgressRef}
-                prefersReducedMotion={prefersReducedMotion}
-              />
-            </WebGLErrorBoundary>
-          ) : (
-            <HeroSvgBackdrop />
-          )}
+        {/* Right Hero Column: Dedicated 3D Telemetry Stage + Compact Workspace Panel */}
+        <div className="lg:col-span-6 space-y-3.5">
+          {/* Un-buried 3D Telemetry Stage (100% visible on load) */}
+          <div
+            className="relative h-[240px] lg:h-[280px] rounded-panel border border-hairline bg-[#F1F0EC] overflow-hidden"
+            data-testid="hero-telemetry-stage"
+          >
+            {isDesktop ? (
+              <WebGLErrorBoundary fallback={<HeroSvgBackdrop />}>
+                <DynamicHeroScene
+                  scrollProgressRef={scrollProgressRef}
+                  prefersReducedMotion={prefersReducedMotion}
+                />
+              </WebGLErrorBoundary>
+            ) : (
+              <HeroSvgBackdrop />
+            )}
 
-          {/* Elevated Workspace Panel (1px solid #E4E3DD hairline, 6px radius, zero box shadow) */}
+            <TelemetryStageOverlay tickerUpdateRef={tickerUpdateRef} />
+
+            <div className="pointer-events-none absolute bottom-2.5 left-3 right-3 z-10 flex items-center justify-between text-[10px] text-secondary">
+              <span className="tabular-data bg-surface/95 border border-hairline rounded-tag px-2 py-0.5">
+                UNIT KA-01-MX-3434 · ROUTE 14A
+              </span>
+              <span className="hidden sm:inline-flex items-center gap-1.5 tabular-data bg-surface/95 border border-hairline rounded-tag px-2 py-0.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-healthy-dot"></span>
+                <span>CAN STREAM 60Hz</span>
+              </span>
+            </div>
+          </div>
+
+          {/* Compact Workspace Panel (1px solid #E4E3DD hairline, 6px radius, zero box shadow) */}
           <div className="relative z-10 bg-surface rounded-panel border border-hairline overflow-hidden">
             {/* Window Header Bar with Sandbox Role Toggle */}
             <div className="px-4 sm:px-5 py-3 bg-canvas border-b border-hairline flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -328,7 +419,7 @@ export function HeroSandbox({ onOpenAuth }: HeroSandboxProps) {
                 initial={hasSwitchedView ? { opacity: 0, y: 4 } : false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                className="p-5 sm:p-6 space-y-5"
+                className="p-4 sm:p-5 space-y-4"
               >
                 {/* Manager Subheader & Live Tabs */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-hairline">

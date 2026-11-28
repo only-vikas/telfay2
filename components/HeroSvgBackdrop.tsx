@@ -10,61 +10,62 @@ import React from 'react';
 export function HeroSvgBackdrop() {
   return (
     <div
-      className="absolute inset-0 w-full h-full pointer-events-none opacity-[0.16] z-0 overflow-hidden select-none"
+      className="absolute inset-0 w-full h-full pointer-events-none opacity-95 z-0 overflow-hidden select-none"
       aria-hidden="true"
       data-testid="hero-svg-backdrop"
     >
       <svg
-        viewBox="0 0 600 560"
+        viewBox="0 0 600 280"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className="w-full h-full object-cover"
       >
         {/* Subtle Telemetry Coordinate Grid */}
         <defs>
-          <pattern id="telfay-dot-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1.2" fill="#181816" fillOpacity="0.45" />
+          <pattern id="telfay-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.1" fill="#181816" fillOpacity="0.24" />
           </pattern>
         </defs>
-        <rect x="20" y="60" width="560" height="440" fill="url(#telfay-dot-grid)" />
+        <rect x="0" y="0" width="600" height="280" fill="url(#telfay-dot-grid)" />
 
         {/* Route Vector Trajectories */}
         <path
-          d="M 24 410 Q 190 365 310 300 T 575 210"
+          d="M 10 218 Q 180 185 300 155 T 590 95"
           stroke="#D9481E"
           strokeWidth="2.5"
-          strokeDasharray="6 6"
+          strokeDasharray="6 5"
         />
         <path
-          d="M 40 455 Q 240 420 350 340 T 560 275"
-          stroke="#181816"
+          d="M 30 245 Q 220 215 340 175 T 575 135"
+          stroke="#6E6B63"
           strokeOpacity="0.45"
           strokeWidth="1.5"
         />
         <path
-          d="M 90 190 Q 250 230 340 295 T 520 420"
-          stroke="#181816"
-          strokeOpacity="0.35"
+          d="M 80 80 Q 240 120 340 165 T 540 240"
+          stroke="#6E6B63"
+          strokeOpacity="0.32"
           strokeWidth="1.25"
         />
 
         {/* Active Telemetry Nodes along Routes */}
-        <circle cx="195" cy="348" r="4" fill="#D9481E" />
-        <circle cx="430" cy="245" r="4" fill="#D9481E" />
-        <circle cx="310" cy="300" r="6" fill="#181816" />
+        <circle cx="170" cy="182" r="4" fill="#D9481E" />
+        <circle cx="430" cy="126" r="4" fill="#D9481E" />
+        <circle cx="300" cy="155" r="5" fill="#181816" />
 
         {/* Architectural Commercial Fleet Van Silhouette */}
-        <g transform="translate(215, 220)">
+        <g transform="translate(205, 88)">
           <path
-            d="M 10 88 L 10 30 L 145 30 L 178 58 L 188 88 Z"
+            d="M 10 88 L 10 26 L 148 26 L 184 56 L 194 88 Z"
             fill="#181816"
-            fillOpacity="0.85"
           />
-          <rect x="10" y="66" width="176" height="6" fill="#D9481E" />
-          <polygon points="145,35 170,58 145,58" fill="#F7F7F5" fillOpacity="0.7" />
-          <circle cx="46" cy="92" r="14" fill="#181816" stroke="#F7F7F5" strokeWidth="3" />
-          <circle cx="152" cy="92" r="14" fill="#181816" stroke="#F7F7F5" strokeWidth="3" />
-          <rect x="128" y="24" width="12" height="5" fill="#D9481E" />
+          <rect x="10" y="62" width="182" height="7" fill="#D9481E" />
+          <polygon points="148,32 175,56 148,56" fill="#F7F7F5" fillOpacity="0.82" />
+          <circle cx="48" cy="92" r="14" fill="#181816" stroke="#F7F7F5" strokeWidth="3" />
+          <circle cx="156" cy="92" r="14" fill="#181816" stroke="#F7F7F5" strokeWidth="3" />
+          <circle cx="48" cy="92" r="5" fill="#CFCBC2" />
+          <circle cx="156" cy="92" r="5" fill="#CFCBC2" />
+          <rect x="128" y="20" width="14" height="6" fill="#D9481E" />
         </g>
       </svg>
     </div>
